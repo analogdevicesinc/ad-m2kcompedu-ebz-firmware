@@ -283,8 +283,8 @@ AD9833 (DDS)  -->  AD5443 (MDAC)  -->  OUT_SG
 
 | Waveform | Gain Constant | Example |
 |----------|--------------|---------|
-| Sine / Triangle | `SIN_GAIN_V_PER_LSB = 0.0053311` V/LSB | 1 Vpp = 188 LSB, 5 Vpp = 938 LSB |
-| Square | `SQW_GAIN_V_PER_LSB = 0.03889` V/LSB | 1 Vpp = 26 LSB, 5 Vpp = 129 LSB |
+| Sine / Triangle | `SIN_GAIN_V_PER_LSB = 0.005421` V/LSB | 1 Vpp = 184 LSB, 5 Vpp = 922 LSB |
+| Square | `SQW_GAIN_V_PER_LSB = 0.006228` V/LSB | 1 Vpp = 161 LSB, 5 Vpp = 803 LSB |
 
 The calibration trims from EEPROM (`calSine1V`/`calSine10V` or `calSqw1V`/`calSqw10V`,
 picked by amplitude range) are added to the computed LSB value before it is written
@@ -298,7 +298,7 @@ DAC_A  = 2048 + DC_LSB / 2
 DAC_B  = 2048 - DC_LSB / 2
 ```
 
-Where `DC_OFF_V_PER_LSB = 0.0031640` V/LSB and `calOffset` is the calibration correction from EEPROM.
+Where `DC_OFF_V_PER_LSB = 0.0030322` V/LSB and `calOffset` is the calibration correction from EEPROM.
 
 ## Software Architecture
 

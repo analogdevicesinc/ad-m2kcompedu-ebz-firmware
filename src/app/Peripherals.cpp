@@ -109,7 +109,9 @@ void Peripherals::run()
 
         if (regained ||
             state.waveform  != applied.waveform  || state.amplitude != applied.amplitude ||
-            state.freqOrder != applied.freqOrder || state.frequency != applied.frequency)
+            state.freqOrder != applied.freqOrder || state.frequency != applied.frequency ||
+            state.calSine1V != applied.calSine1V || state.calSine10V != applied.calSine10V ||
+            state.calSqw1V  != applied.calSqw1V  || state.calSqw10V  != applied.calSqw10V)
         {
             claimSpi();
             updateFrequency(state);
@@ -121,14 +123,19 @@ void Peripherals::run()
             applied.amplitude = state.amplitude;
             applied.freqOrder = state.freqOrder;
             applied.frequency = state.frequency;
+            applied.calSine1V  = state.calSine1V;
+            applied.calSine10V = state.calSine10V;
+            applied.calSqw1V   = state.calSqw1V;
+            applied.calSqw10V  = state.calSqw10V;
         }
     }
     lastOwner = owner;
 
-    if (state.dcOffset != applied.dcOffset)
+    if (state.dcOffset != applied.dcOffset || state.calOffset != applied.calOffset)
     {
         updateDcOffset(state);
-        applied.dcOffset = state.dcOffset;
+        applied.dcOffset  = state.dcOffset;
+        applied.calOffset = state.calOffset;
     }
 
     if (state.pwmEnabled   != applied.pwmEnabled   || state.pwmFreqOrder != applied.pwmFreqOrder ||

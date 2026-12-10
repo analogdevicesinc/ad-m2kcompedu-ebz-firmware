@@ -10,10 +10,40 @@
 #include "Peripherals.h"
 #include <SPI.h>
 
-constexpr float SIN_GAIN_V_PER_LSB = 0.0053311;
-constexpr float SQW_GAIN_V_PER_LSB = 0.03889;
-constexpr float DC_OFF_V_PER_LSB   = 0.0031640;
-constexpr float CRYSTAL_FREQ       = 20000000.0;
+constexpr float R6  = 1000.0f;
+constexpr float R13 = 1000.0f;
+constexpr float R39 = 200.0f;
+constexpr float R40 = 5900.0f;
+constexpr float R41 = 10000.0f;
+constexpr float R43 = 1000.0f;
+constexpr float R44 = 5900.0f;
+constexpr float R45 = 3600.0f;
+
+constexpr float ADG444_RON       = 40.0f;
+constexpr float AD9833_SINE_VPP  = 0.6f;
+constexpr float AD9833_SQW_VPP   = 3.3f;
+constexpr float AD5443_RIN       = 10000.0f;
+constexpr float AD5443_STEPS     = 4096.0f;
+constexpr float AD5625R_FS_V     = 5.0f;
+constexpr float AD5625R_STEPS    = 4096.0f;
+constexpr float CRYSTAL_FREQ     = 20000000.0;
+
+constexpr float parallel(float a, float b)
+{
+    return (a * b) / (a + b);
+}
+
+constexpr float SIN_GAIN_V_PER_LSB =
+    AD9833_SINE_VPP * (AD5443_RIN / (R6 + AD5443_RIN))
+    * (1.0f + R40 / R13) * (R44 / R43) / AD5443_STEPS;
+
+constexpr float SQW_GAIN_V_PER_LSB =
+    AD9833_SQW_VPP
+    * (parallel(R39 + ADG444_RON, AD5443_RIN) / (R6 + parallel(R39 + ADG444_RON, AD5443_RIN)))
+    * (1.0f + R40 / R13) * (R44 / R43) / AD5443_STEPS;
+
+constexpr float DC_OFF_V_PER_LSB =
+    (AD5625R_FS_V / AD5625R_STEPS) * (R45 / R41) * (1.0f + R44 / R43);
 
 static void claimSpi()
 {
@@ -79,7 +109,9 @@ void Peripherals::run()
 
         if (regained ||
             state.waveform  != applied.waveform  || state.amplitude != applied.amplitude ||
-            state.freqOrder != applied.freqOrder || state.frequency != applied.frequency)
+            state.freqOrder != applied.freqOrder || state.frequency != applied.frequency ||
+            state.calSine1V != applied.calSine1V || state.calSine10V != applied.calSine10V ||
+            state.calSqw1V  != applied.calSqw1V  || state.calSqw10V  != applied.calSqw10V)
         {
             claimSpi();
             updateFrequency(state);
@@ -91,14 +123,19 @@ void Peripherals::run()
             applied.amplitude = state.amplitude;
             applied.freqOrder = state.freqOrder;
             applied.frequency = state.frequency;
+            applied.calSine1V  = state.calSine1V;
+            applied.calSine10V = state.calSine10V;
+            applied.calSqw1V   = state.calSqw1V;
+            applied.calSqw10V  = state.calSqw10V;
         }
     }
     lastOwner = owner;
 
-    if (state.dcOffset != applied.dcOffset)
+    if (state.dcOffset != applied.dcOffset || state.calOffset != applied.calOffset)
     {
         updateDcOffset(state);
-        applied.dcOffset = state.dcOffset;
+        applied.dcOffset  = state.dcOffset;
+        applied.calOffset = state.calOffset;
     }
 
     if (state.pwmEnabled   != applied.pwmEnabled   || state.pwmFreqOrder != applied.pwmFreqOrder ||

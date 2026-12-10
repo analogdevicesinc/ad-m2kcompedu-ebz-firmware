@@ -7,6 +7,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#include <math.h>
 #include <string.h>
 
 #include "Menu.h"
@@ -107,6 +108,11 @@ static void appendCentered(char* buf, uint8_t& pos, const char* line)
     buf[pos++] = '\n';
 }
 
+static void snapFreq(float& freq)
+{
+    freq = roundf(freq * 10.0f) / 10.0f;
+}
+
 static void adjustFreqValue(float& freq, uint8_t& order, int8_t dir, float minHz)
 {
     float step;
@@ -165,6 +171,7 @@ static void adjustFreqValue(float& freq, uint8_t& order, int8_t dir, float minHz
             freq = minHz;
         }
     }
+    snapFreq(freq);
 }
 
 static void adjustFreqOrder(float& freq, uint8_t& order, int8_t dir, float minHz)
@@ -202,6 +209,7 @@ static void adjustFreqOrder(float& freq, uint8_t& order, int8_t dir, float minHz
             freq = minHz;
         }
     }
+    snapFreq(freq);
 }
 
 Menu::Menu(Encoder& encoder, Display& display, Messenger& messenger)
